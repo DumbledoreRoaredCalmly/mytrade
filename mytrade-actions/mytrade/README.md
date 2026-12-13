@@ -37,3 +37,9 @@ Notion **My Trading Log**의 보유주식과 본문을 매매일기·매매일�
     pip install -r requirements.txt
     NOTION_TOKEN=... python -m mytrade.main
     python -m unittest -v
+
+## 분류별 비율 차트
+- 분류별 평가금액을 합산한 파이 차트 + 표를 `chart.png` 한 장으로 만들어 public 저장소 `mychart`에 올리고,
+  Notion 페이지의 '🥧 분류별 비율' 섹션에 링크한다.
+- Secret `MYCHART_TOKEN`: `mychart` 저장소만 선택한 fine-grained token, Contents 읽기·쓰기.
+- public 저장소이므로 차트의 금액과 비율은 누구나 볼 수 있다.

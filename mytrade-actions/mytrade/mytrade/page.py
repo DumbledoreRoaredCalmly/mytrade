@@ -157,3 +157,27 @@ def sync_summary(api: Notion, holdings: list[Holding], now: datetime) -> None:
              B.text(f" ｜ {'📉' if profit < 0 else '🚀'} 총수익률: "), B.signed(signed_pct(rate))]
     B.set_text(api, total_line, total)
     B.set_text(api, date_line, [B.text(f"🗓️ 작성일자: {now:%Y년 %m월 %d일 %H:%M} KST")])
+
+
+def sync_chart(api: Notion, url: str) -> None:
+    """보유주식 표 아래의 '분류별 비율' 이미지. 주소가 바뀐 때에만 갱신한다."""
+    top = api.children(config.PAGE_ID)
+    image = {"object": "block", "type": "image",
+             "image": {"type": "external", "external": {"url": url}}}
+    heading = next((b for b in top if b["type"] == "heading_2"
+                    and text_of(b) == config.CHART_HEADING), None)
+    if heading is None:
+        holdings = next(i for i, b in enumerate(top) if b["type"] == "heading_2"
+                        and text_of(b) == config.HOLDINGS_HEADING)
+        api.append(config.PAGE_ID,
+                   [B.block("heading_2", [B.text(config.CHART_HEADING)]), image],
+                   top[holdings + 1]["id"])  # 보유주식 표 바로 뒤
+        return
+    following = top[top.index(heading) + 1:]
+    if following and following[0]["type"] == "image":
+        old = following[0]["image"].get("external", {}).get("url")
+        if old != url:
+            api.request("PATCH", f"/blocks/{following[0]['id']}",
+                        {"image": {"external": {"url": url}}})
+    else:
+        api.append(config.PAGE_ID, [image], heading["id"])

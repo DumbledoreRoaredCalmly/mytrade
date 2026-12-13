@@ -149,6 +149,8 @@ class Fake(Notion):
                     lines.append("| " + " | ".join(
                         "".join(x["plain_text"] for x in c)
                         for c in self.blocks[r]["table_row"]["cells"]))
+            elif k == "image":
+                lines.append(f"[이미지] {b[k]['external']['url']}")
             elif k == "child_database":
                 lines.append(f"[DB] {b[k]['title']}")
             else:

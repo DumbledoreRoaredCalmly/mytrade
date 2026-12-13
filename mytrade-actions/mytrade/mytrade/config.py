@@ -10,6 +10,7 @@ TRADE_DB_ID = os.getenv("NOTION_TRADE_DB_ID", "435da63e-65c9-8196-a3b5-cd6095813
 
 HOLDINGS_DB_TITLE = "보유주식"
 HOLDINGS_HEADING = "📊 보유주식"
+CHART_HEADING = "🥧 분류별 비율"
 MORE_URL = ("https://app.notion.com/p/435da63e65c981b2ba53e16045723974"
             "?v=435da63e65c9810abab9000c6c9b4220")
 
