@@ -1,11 +1,12 @@
-"""차트 이미지를 public 저장소(mychart)에 올리고 이미지 주소를 돌려준다."""
+"""차트 이미지를 public 저장소(mychart)의 같은 경로에 덮어쓰고 이미지 주소를 돌려준다."""
 import base64
-import hashlib
 import json
 import urllib.error
 import urllib.request
 
-PATH = "chart.png"
+from . import config
+
+PATH = "category-ratio.png"
 
 
 def _api(token: str, method: str, url: str, body=None) -> dict | None:
@@ -23,13 +24,11 @@ def _api(token: str, method: str, url: str, body=None) -> dict | None:
 
 
 def publish(token: str, repo: str, png: bytes) -> str:
-    """내용이 바뀐 때에만 커밋한다. 주소 끝의 ?v= 로 예전 이미지 캐시를 피한다."""
+    """실행할 때마다 덮어쓰고, 주소 끝에 실행 시각(KST)을 붙여 링크를 바꾼다."""
     url = f"https://api.github.com/repos/{repo}/contents/{PATH}"
-    sha = hashlib.sha1(b"blob %d\0" % len(png) + png).hexdigest()  # git blob SHA
     current = _api(token, "GET", url)
-    if current is None or current["sha"] != sha:
-        body = {"message": "update chart", "content": base64.b64encode(png).decode()}
-        if current:
-            body["sha"] = current["sha"]
-        current = _api(token, "PUT", url, body)["content"]
-    return f"{current['download_url']}?v={sha[:10]}"
+    body = {"message": "update chart", "content": base64.b64encode(png).decode()}
+    if current:
+        body["sha"] = current["sha"]
+    saved = _api(token, "PUT", url, body)["content"]
+    return f"{saved['download_url']}?t={config.now_kst():%Y%m%d%H%M%S}"
