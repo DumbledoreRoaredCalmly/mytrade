@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: |
-          [ -f requirements.txt ] || cd mytrade
+          cd "$(dirname "$(find . -name requirements.txt | head -n 1)")"
           pip install -r requirements.txt
           python -m mytrade.main
         env:
