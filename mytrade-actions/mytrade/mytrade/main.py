@@ -3,7 +3,7 @@ import logging
 import os
 import sys
 
-from . import chart, config, holdings_db, page, prices, publish
+from . import analysis, chart, config, holdings_db, page, prices, publish
 from .notion import Notion
 from .portfolio import build_holdings
 from .records import latest_diary, parse_trade
@@ -11,7 +11,8 @@ from .records import latest_diary, parse_trade
 log = logging.getLogger("mytrade")
 
 
-def run(api: Notion, price_of=prices.current_price, now=None, upload=None) -> None:
+def run(api: Notion, price_of=prices.current_price, now=None, upload=None,
+        close_on=None) -> None:
     now = now or config.now_kst()
     api.protect(config.DIARY_DB_ID, config.TRADE_DB_ID)
 
@@ -53,6 +54,8 @@ def run(api: Notion, price_of=prices.current_price, now=None, upload=None) -> No
     page.sync_summary(api, holdings, now)
     if upload:  # upload(png) -> 이미지 주소
         page.sync_chart(api, upload(chart.render(holdings)))
+    if close_on:  # close_on(티커, 날짜) -> 종가
+        analysis.sync(api, holdings, [t for _, t in parsed if t], price_of, close_on)
     log.info("%s KST 동기화 완료: 보유 %d종목, 변경 %d건",
              f"{now:%Y-%m-%d %H:%M}", len(holdings), api.writes - before)
 
@@ -71,7 +74,7 @@ def main() -> int:
     else:
         log.warning("MYCHART_TOKEN이 없어 차트는 건너뜁니다.")
     try:
-        run(Notion(token), upload=upload)
+        run(Notion(token), upload=upload, close_on=analysis.close_on)
     except Exception as e:
         log.error("동기화 실패: %s", e)
         return 1
