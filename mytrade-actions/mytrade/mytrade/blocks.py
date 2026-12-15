@@ -50,6 +50,10 @@ def block(kind: str, rich: list) -> dict:
     return {"object": "block", "type": kind, kind: {"rich_text": rich}}
 
 
+def image(url: str) -> dict:
+    return {"object": "block", "type": "image", "image": {"type": "external", "external": {"url": url}}}
+
+
 def row(cells: list) -> dict:
     return {"object": "block", "type": "table_row", "table_row": {"cells": cells}}
 
