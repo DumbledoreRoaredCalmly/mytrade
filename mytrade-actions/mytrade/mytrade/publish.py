@@ -23,9 +23,9 @@ def _api(token: str, method: str, url: str, body=None) -> dict | None:
         raise RuntimeError(f"GitHub {method} {url} -> {e.code}: {e.read().decode()}") from e
 
 
-def publish(token: str, repo: str, png: bytes) -> str:
+def publish(token: str, repo: str, png: bytes, path: str = PATH) -> str:
     """실행할 때마다 덮어쓰고, 주소 끝에 실행 시각(KST)을 붙여 링크를 바꾼다."""
-    url = f"https://api.github.com/repos/{repo}/contents/{PATH}"
+    url = f"https://api.github.com/repos/{repo}/contents/{path}"
     current = _api(token, "GET", url)
     body = {"message": "update chart", "content": base64.b64encode(png).decode()}
     if current:
