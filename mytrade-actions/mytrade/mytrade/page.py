@@ -118,11 +118,16 @@ def reconcile(api: Notion, old: list, new: list, anchor: str) -> None:
             old.pop(0)
             if kind == "table":
                 B.set_rows(api, match["id"], content)
+            elif kind == "image":
+                if match["image"].get("external", {}).get("url") != content:
+                    api.request("PATCH", f"/blocks/{match['id']}",
+                                {"image": {"external": {"url": content}}})
             else:
                 B.set_text(api, match, content)
             anchor = match["id"]
         else:
-            made = B.table(content) if kind == "table" else B.block(kind, content)
+            made = (B.table(content) if kind == "table" else B.image(content) if kind == "image"
+                    else B.block(kind, content))
             anchor = api.append(config.PAGE_ID, [made], anchor)[0]["id"]
     for b in old:  # 이전 일기에만 있던 블록
         api.request("DELETE", f"/blocks/{b['id']}")
