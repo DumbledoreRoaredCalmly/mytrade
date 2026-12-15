@@ -17,8 +17,8 @@ def by_category(holdings: list[Holding]) -> list[tuple[str, float, float]]:
     return [(n, sums[n], sums[n] / total * 100) for n in names if total]
 
 
-def render(holdings: list[Holding]) -> bytes:
-    """내용이 같으면 같은 PNG가 나오도록 시각 등 가변 정보는 넣지 않는다."""
+def pyplot():
+    """한글 글꼴을 설정한 matplotlib.pyplot."""
     import matplotlib
     matplotlib.use("Agg")
     from matplotlib import font_manager, pyplot as plt
@@ -29,6 +29,22 @@ def render(holdings: list[Holding]) -> bytes:
     if not korean:
         raise RuntimeError("한글 글꼴이 없습니다 (Ubuntu: fonts-nanum 설치 필요)")
     plt.rcParams["font.family"] = korean
+    plt.rcParams["axes.unicode_minus"] = False
+    return plt
+
+
+def png(fig) -> bytes:
+    out = io.BytesIO()
+    fig.savefig(out, format="png")
+    fig.clf()
+    import matplotlib.pyplot as plt
+    plt.close(fig)
+    return out.getvalue()
+
+
+def render(holdings: list[Holding]) -> bytes:
+    """내용이 같으면 같은 PNG가 나오도록 시각 등 가변 정보는 넣지 않는다."""
+    plt = pyplot()
 
     data = by_category(holdings)
     fig, (pie, tab) = plt.subplots(2, 1, figsize=(7, 8), dpi=130,
