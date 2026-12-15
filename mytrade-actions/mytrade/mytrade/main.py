@@ -52,10 +52,10 @@ def run(api: Notion, price_of=prices.current_price, now=None, upload=None,
         page.sync_diary(api, diary, linked)
     page.sync_holdings(api, holdings)
     page.sync_summary(api, holdings, now)
-    if upload:  # upload(png) -> 이미지 주소
+    if upload:  # upload(png[, 경로]) -> 이미지 주소
         page.sync_chart(api, upload(chart.render(holdings)))
     if close_on:  # close_on(티커, 날짜) -> 종가
-        analysis.sync(api, holdings, [t for _, t in parsed if t], price_of, close_on)
+        analysis.sync(api, holdings, [t for _, t in parsed if t], price_of, close_on, upload)
     log.info("%s KST 동기화 완료: 보유 %d종목, 변경 %d건",
              f"{now:%Y-%m-%d %H:%M}", len(holdings), api.writes - before)
 
@@ -70,7 +70,7 @@ def main() -> int:
     chart_token = os.getenv("MYCHART_TOKEN")
     if chart_token:
         repo = os.getenv("MYCHART_REPO") or f"{os.getenv('GITHUB_REPOSITORY_OWNER', '')}/mychart"
-        upload = lambda png: publish.publish(chart_token, repo, png)
+        upload = lambda png, path=publish.PATH: publish.publish(chart_token, repo, png, path)
     else:
         log.warning("MYCHART_TOKEN이 없어 차트는 건너뜁니다.")
     try:
